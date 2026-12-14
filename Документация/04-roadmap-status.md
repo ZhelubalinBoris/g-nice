@@ -60,6 +60,6 @@
 | 14.12.2026 | 5 страниц и 3 API-роута отвечают 200 | ОК |
 | 14.12.2026 | Play / like / форма / мобильная вёрстка в headless Chromium | ОК, ошибок нет |
 | 14.12.2026 | Прототип G-Nice: `npm test` (14/14), `next build` static export, e2e в headless Chromium (плеер, лайк, избранное, фильтр жанров, валидация оферты, заявка → модерация → ротация → чарт, модалка статьи) | ОК |
-| 14.12.2026 | Публикация GitHub Pages `ZhelubalinBoris/g-nice` из `docs/` | см. финальную проверку |
+| 14.12.2026 | Публикация GitHub Pages `ZhelubalinBoris/g-nice` из `docs/` | ОК: https://zhelubalinboris.github.io/g-nice/ — все 6 страниц 200, e2e на живом URL 18/18 |
 | 14.12.2026 | `next build` | ОК, 13 роутов |
 | 14.12.2026 | Обновление до Next.js 15.5.29 + чистый build | ОК |
