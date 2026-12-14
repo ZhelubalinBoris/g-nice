@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useGNice } from "@/lib/store";
-import { SERVICES } from "@/lib/demo-data";
 import { canSubmitTrack } from "@/lib/domain.mjs";
 import { formatDuration } from "@/lib/format";
 import { Artwork } from "@/components/Artwork";
@@ -111,7 +110,7 @@ export default function ArtistPage() {
 					<p className="mt-4 max-w-xl text-[14px] leading-relaxed text-[var(--muted)] md:text-[15px]">
 						Загрузка и ротация бесплатны. Мы берём только свободные треки,
 						проверяем звук и показываем честную статистику вместо обещаний.
-						Монетизация — в услугах, когда ты сам захочешь расти быстрее.
+						Платные услуги — отдельно, в меню «Для артистов»: стоимость индивидуальна, качество гарантируем.
 					</p>
 					<div className="mt-5 flex flex-wrap gap-2">
 						<span className="chip chip-lime">бесплатная ротация</span>
@@ -429,12 +428,12 @@ export default function ArtistPage() {
 							</p>
 						</div>
 						<div className="mt-6 flex flex-wrap gap-2">
-							<a
-								href="#services"
+							<Link
+								href="/services/#mastering"
 								className="btn btn-lime h-10 px-4 text-[12px]"
 							>
-								Заказать мастеринг
-							</a>
+								Мастеринг · 4 000 руб.
+							</Link>
 							<Link
 								href="/chart"
 								className="btn btn-ghost h-10 px-4 text-[12px]"
@@ -443,44 +442,6 @@ export default function ArtistPage() {
 							</Link>
 						</div>
 					</div>
-				</div>
-			</section>
-
-			{/* SERVICES */}
-			<section id="services" className="mt-14">
-				<div className="eyebrow">
-					<span className="h-px w-6 bg-[var(--lime)]" /> услуги артистам
-				</div>
-				<h2 className="mt-3 text-3xl font-bold tracking-[-0.04em] md:text-4xl">
-					Помогаем расти после эфира
-				</h2>
-				<p className="mt-2 max-w-xl text-[13px] leading-relaxed text-[var(--muted)]">
-					Радио остаётся бесплатной витриной. Продвижение, мастеринг и
-					продюсирование — по желанию и по прозрачным ценам.
-				</p>
-				<div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-					{SERVICES.map((s) => (
-						<div key={s.title} className="card card-hover flex flex-col p-5">
-							<div className="flex items-center justify-between">
-								<span className="chip chip-lime">{s.tag}</span>
-								<span className="mono text-[12px] text-white/55">
-									{s.price}
-								</span>
-							</div>
-							<h3 className="mt-4 text-[20px] font-semibold tracking-[-0.025em]">
-								{s.title}
-							</h3>
-							<p className="mt-2 flex-1 text-[13px] leading-relaxed text-[var(--muted)]">
-								{s.desc}
-							</p>
-							<a
-								href="#submit"
-								className="mt-4 inline-flex items-center gap-1.5 text-[12px] text-[var(--lime)]"
-							>
-								Обсудить задачу <ArrowUpRight size={13} />
-							</a>
-						</div>
-					))}
 				</div>
 			</section>
 
@@ -495,9 +456,16 @@ export default function ArtistPage() {
 							Статья от артиста
 						</h2>
 						<p className="mt-3 text-[13px] leading-relaxed text-[var(--muted)]">
-							Расскажи о релизе, студии, сцене или собственном опыте в эфире.
-							Редакция проверит текст и права на изображения.
+							Расскажи о релизе, студии, сцене или опыте в эфире. Публикация
+							в журнале — 1 000 руб.: в стоимость входит время редакции на
+							модерацию, проверку фактов и прав на изображения.
 						</p>
+						<div className="mt-4 flex flex-wrap items-center gap-2">
+							<span className="chip chip-lime">1 000 руб.</span>
+							<span className="text-[11px] text-white/40">
+								время на модерацию включено
+							</span>
+						</div>
 					</div>
 					<form onSubmit={sendArticle} className="space-y-3">
 						<div>
@@ -534,11 +502,11 @@ export default function ArtistPage() {
 									articleText.trim().length < 10
 								}
 							>
-								Отправить в редакцию
+								Предложить статью · 1 000 руб.
 							</button>
 							{articleSent && (
 								<span className="text-[12px] text-[var(--lime)]">
-									Принято! Редакция свяжется с вами (демо).
+									Принято! Редакция проверит материал и напишет об оплате (демо).
 								</span>
 							)}
 						</div>

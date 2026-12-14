@@ -41,7 +41,7 @@ export function SiteFooter() {
 						</div>
 						<div className="space-y-2.5">
 							<div className="mono text-[10px] uppercase tracking-[0.18em] text-white/35">
-								Артистам
+								Для артистов
 							</div>
 							<Link
 								href="/artist"
@@ -50,16 +50,16 @@ export function SiteFooter() {
 								В ротацию
 							</Link>
 							<Link
-								href="/artist#services"
-								className="block transition hover:text-white"
-							>
-								Услуги
-							</Link>
-							<Link
 								href="/artist#analysis"
 								className="block transition hover:text-white"
 							>
 								Тех-анализ
+							</Link>
+							<Link
+								href="/artist#article"
+								className="block transition hover:text-white"
+							>
+								Статья от артиста
 							</Link>
 						</div>
 						<div className="space-y-2.5">

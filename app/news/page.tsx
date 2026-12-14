@@ -43,7 +43,7 @@ export default function NewsPage() {
 					</p>
 				</div>
 				<Link href="/artist#article" className="btn btn-ghost h-11">
-					Предложить статью <ArrowUpRight size={14} />
+					Предложить статью · 1 000 руб. <ArrowUpRight size={14} />
 				</Link>
 			</div>
 
@@ -135,7 +135,8 @@ export default function NewsPage() {
 				<div>
 					<h2 className="text-[18px] font-semibold">Статья от артиста</h2>
 					<p className="mt-1 max-w-lg text-[13px] leading-relaxed text-[var(--muted)]">
-						Расскажи о релизе, студии или сцене. Редакция проверит права на
+						Расскажи о релизе, студии или сцене. Публикация — 1 000 руб.: в
+						стоимость входит время редакции на модерацию и проверку прав на
 						текст и изображения.
 					</p>
 				</div>

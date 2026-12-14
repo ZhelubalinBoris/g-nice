@@ -2,19 +2,38 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BASE_PATH } from "@/lib/asset";
+import { SERVICES } from "@/lib/demo-data";
 import { useGNice } from "@/lib/store";
 import { Equalizer } from "./Artwork";
 import { ArrowUpRight } from "./icons";
 
-const NAV = [
+const NAV_BEFORE = [
 	{ href: "/", label: "Эфир" },
 	{ href: "/chart", label: "Чарт" },
 	{ href: "/favorites", label: "Избранное" },
 	{ href: "/news", label: "Лента" },
-	{ href: "/artist", label: "Артистам" },
-	{ href: "/admin", label: "Пульт" },
+];
+
+const NAV_AFTER = [{ href: "/admin", label: "Пульт" }];
+
+const ARTIST_LINKS = [
+	{
+		href: "/artist#submit",
+		title: "Отправить трек",
+		note: "бесплатно · в ротацию",
+	},
+	{
+		href: "/artist#analysis",
+		title: "Тех-анализ",
+		note: "что услышит эфирный лимитер",
+	},
+	{
+		href: "/artist#article",
+		title: "Статья от артиста",
+		note: "рассказать о релизе и сцене",
+	},
 ];
 
 function normalizePath(pathname: string): string {
@@ -22,6 +41,94 @@ function normalizePath(pathname: string): string {
 	if (BASE_PATH && p.startsWith(BASE_PATH)) p = p.slice(BASE_PATH.length);
 	p = p.replace(/\/+$/, "");
 	return p || "/";
+}
+
+function Chevron({ open = false }: { open?: boolean }) {
+	return (
+		<svg
+			width="11"
+			height="11"
+			viewBox="0 0 12 12"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="1.7"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+			aria-hidden="true"
+		>
+			<path d="M2.5 4.5 6 8l3.5-3.5" />
+		</svg>
+	);
+}
+
+function ArtistMenuContent({ onNavigate }: { onNavigate?: () => void }) {
+	return (
+		<>
+			<div className="mono px-3 pb-1.5 pt-1 text-[10px] uppercase tracking-[0.18em] text-white/35">
+				кабинет артиста · бесплатно
+			</div>
+			{ARTIST_LINKS.map((item) => (
+				<Link
+					key={item.href}
+					href={item.href}
+					onClick={onNavigate}
+					className="group flex items-center justify-between gap-3 rounded-2xl px-3 py-2.5 transition hover:bg-white/[0.06]"
+				>
+					<span className="min-w-0">
+						<span className="block text-[13px] font-medium text-white/90 transition group-hover:text-[var(--lime)]">
+							{item.title}
+						</span>
+						<span className="mt-0.5 block text-[11px] text-[var(--muted)]">
+							{item.note}
+						</span>
+					</span>
+					<ArrowUpRight
+						size={13}
+						className="shrink-0 text-white/30 transition group-hover:text-[var(--lime)]"
+					/>
+				</Link>
+			))}
+
+			<div className="my-2 h-px bg-white/[0.07]" />
+
+			<div className="mono px-3 pb-1.5 pt-1 text-[10px] uppercase tracking-[0.18em] text-white/35">
+				услуги
+			</div>
+			{SERVICES.map((s) => (
+				<Link
+					key={s.id}
+					href={`/services/#${s.id}`}
+					onClick={onNavigate}
+					className="group flex items-start justify-between gap-3 rounded-2xl px-3 py-2.5 transition hover:bg-white/[0.06]"
+				>
+					<span className="min-w-0">
+						<span className="block text-[13px] font-medium text-white/90 transition group-hover:text-[var(--lime)]">
+							{s.title}
+						</span>
+						<span className="mt-0.5 block text-[11px] leading-snug text-[var(--muted)]">
+							{s.short}
+						</span>
+					</span>
+					<span className="mono shrink-0 rounded-full border border-[var(--lime)]/30 bg-[var(--lime)]/[0.07] px-2 py-1 text-[10px] font-semibold text-[var(--lime)]">
+						{s.price}
+					</span>
+				</Link>
+			))}
+
+			<div className="mx-3 mt-2 rounded-xl border border-white/[0.07] bg-black/25 px-3 py-2 text-[11px] leading-snug text-[var(--muted)]">
+				Стоимость индивидуальна. Качество гарантируем.
+			</div>
+			<Link
+				href="/services"
+				onClick={onNavigate}
+				className="mt-2 flex items-center justify-between rounded-2xl bg-[var(--lime)] px-3.5 py-2.5 text-[12px] font-semibold text-[var(--lime-ink)] transition hover:bg-[#d6ff74]"
+			>
+				Все услуги и условия
+				<ArrowUpRight size={13} />
+			</Link>
+		</>
+	);
 }
 
 export function Logo() {
@@ -61,6 +168,34 @@ export function SiteHeader() {
 	const active = normalizePath(pathname);
 	const { playing, togglePlay } = useGNice();
 	const [open, setOpen] = useState(false);
+	const [artistOpen, setArtistOpen] = useState(false);
+	const [mobileArtistOpen, setMobileArtistOpen] = useState(false);
+	const artistRef = useRef<HTMLDivElement | null>(null);
+
+	const artistActive = active === "/artist" || active === "/services";
+
+	useEffect(() => {
+		setArtistOpen(false);
+		setOpen(false);
+	}, [pathname]);
+
+	useEffect(() => {
+		if (!artistOpen) return;
+		const onPointerDown = (e: PointerEvent) => {
+			if (artistRef.current && !artistRef.current.contains(e.target as Node)) {
+				setArtistOpen(false);
+			}
+		};
+		const onKeyDown = (e: KeyboardEvent) => {
+			if (e.key === "Escape") setArtistOpen(false);
+		};
+		document.addEventListener("pointerdown", onPointerDown);
+		document.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.removeEventListener("pointerdown", onPointerDown);
+			document.removeEventListener("keydown", onKeyDown);
+		};
+	}, [artistOpen]);
 
 	return (
 		<header className="header-blur sticky top-0 z-40 border-b border-white/[0.06]">
@@ -77,7 +212,48 @@ export function SiteHeader() {
 					className="hidden items-center gap-0.5 lg:flex"
 					aria-label="Основная навигация"
 				>
-					{NAV.map((item) => (
+					{NAV_BEFORE.map((item) => (
+						<Link
+							key={item.href}
+							href={item.href}
+							data-active={active === item.href}
+							className="nav-link"
+						>
+							{item.label}
+						</Link>
+					))}
+
+					<div
+						ref={artistRef}
+						className="relative"
+						onMouseEnter={() => setArtistOpen(true)}
+						onMouseLeave={() => setArtistOpen(false)}
+					>
+						<button
+							type="button"
+							aria-haspopup="true"
+							aria-expanded={artistOpen}
+							data-active={artistActive}
+							onClick={() => setArtistOpen(true)}
+							className="nav-link flex items-center gap-1.5"
+						>
+							Для артистов
+							<Chevron open={artistOpen} />
+						</button>
+
+						{artistOpen && (
+							<div className="absolute right-0 top-full z-50 pt-3">
+								<div
+									className="glass w-[380px] rounded-[24px] p-2.5 shadow-[0_24px_70px_rgba(0,0,0,0.6)]"
+									style={{ background: "rgba(9, 14, 12, 0.95)" }}
+								>
+									<ArtistMenuContent onNavigate={() => setArtistOpen(false)} />
+								</div>
+							</div>
+						)}
+					</div>
+
+					{NAV_AFTER.map((item) => (
 						<Link
 							key={item.href}
 							href={item.href}
@@ -149,7 +325,7 @@ export function SiteHeader() {
 						className="grid grid-cols-2 gap-2"
 						aria-label="Мобильная навигация"
 					>
-						{NAV.map((item) => (
+						{[...NAV_BEFORE, ...NAV_AFTER].map((item) => (
 							<Link
 								key={item.href}
 								href={item.href}
@@ -161,6 +337,31 @@ export function SiteHeader() {
 							</Link>
 						))}
 					</nav>
+
+					<button
+						type="button"
+						onClick={() => setMobileArtistOpen((v) => !v)}
+						aria-expanded={mobileArtistOpen}
+						className={`nav-link mt-2 flex w-full items-center justify-between rounded-2xl px-4 py-3 text-[13px] ${
+							artistActive && !mobileArtistOpen
+								? "text-[var(--lime)]"
+								: ""
+						}`}
+					>
+						Для артистов
+						<Chevron open={mobileArtistOpen} />
+					</button>
+					{mobileArtistOpen && (
+						<div className="mt-2 rounded-2xl border border-white/[0.07] p-2" style={{ background: "rgba(9, 14, 12, 0.94)" }}>
+							<ArtistMenuContent
+								onNavigate={() => {
+									setMobileArtistOpen(false);
+									setOpen(false);
+								}}
+							/>
+						</div>
+					)}
+
 					<Link
 						href="/artist"
 						onClick={() => setOpen(false)}

@@ -467,10 +467,10 @@ export default function HomePage() {
 								Отправить трек <ArrowUpRight size={15} />
 							</Link>
 							<Link
-								href="/artist#services"
+								href="/artist#analysis"
 								className="btn h-12 border-black/20 bg-black/[0.06] px-6 text-[var(--lime-ink)] hover:border-black/40"
 							>
-								Услуги артистам
+								Как это работает
 							</Link>
 						</div>
 					</div>
