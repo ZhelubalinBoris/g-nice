@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useGNice } from "@/lib/store";
+import { useAuth } from "@/lib/auth-client";
 import { canSubmitTrack } from "@/lib/domain.mjs";
 import { formatDuration } from "@/lib/format";
 import { Artwork } from "@/components/Artwork";
@@ -40,6 +41,8 @@ const ANALYSIS = [
 
 export default function ArtistPage() {
 	const { tracks, submitTrack, current, playTrack, playing } = useGNice();
+	const { user, loading } = useAuth();
+	const canSubmit = user?.role === "artist" || user?.role === "admin";
 	const [title, setTitle] = useState("");
 	const [artist, setArtist] = useState("");
 	const [genre, setGenre] = useState("synthwave");
@@ -57,8 +60,15 @@ export default function ArtistPage() {
 
 	const mine = tracks.filter((t) => t.isUser);
 
-	function submit(e: React.FormEvent) {
+	async function submit(e: React.FormEvent) {
 		e.preventDefault();
+		if (!canSubmit) {
+			setMessage({
+				ok: false,
+				text: "Отправлять треки может только роль «Артист». Войдите в аккаунт артиста.",
+			});
+			return;
+		}
 		const check = canSubmitTrack({
 			offerAccepted: offer,
 			hasFile: link.trim().length > 0,
@@ -69,22 +79,48 @@ export default function ArtistPage() {
 			setMessage({ ok: false, text: check.message ?? "Проверьте поля формы" });
 			return;
 		}
-		const created = submitTrack({
-			title,
-			artist,
-			genre,
-			link,
-			durationSec: Number(duration),
-		});
-		setLastSubmitted(created.id);
-		setMessage({
-			ok: true,
-			text: "Заявка принята! Трек добавлен в очередь модерации — открой «Пульт» и прими решение.",
-		});
-		setTitle("");
-		setArtist("");
-		setLink("");
-		setOffer(false);
+		try {
+			const res = await fetch("/api/tracks", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					title,
+					artist,
+					genre,
+					link,
+					durationSec: Number(duration),
+					offerAccepted: offer,
+				}),
+			});
+			const data = (await res.json().catch(() => null)) as {
+				message?: string;
+			} | null;
+			if (!res.ok) {
+				setMessage({
+					ok: false,
+					text: data?.message ?? "Не удалось отправить заявку. Войдите заново.",
+				});
+				return;
+			}
+			const created = submitTrack({
+				title,
+				artist,
+				genre,
+				link,
+				durationSec: Number(duration),
+			});
+			setLastSubmitted(created.id);
+			setMessage({
+				ok: true,
+				text: "Заявка принята сервером и попала в очередь модерации. Статус — «на модерации».",
+			});
+			setTitle("");
+			setArtist("");
+			setLink("");
+			setOffer(false);
+		} catch {
+			setMessage({ ok: false, text: "Сервер недоступен. Попробуйте ещё раз." });
+		}
 	}
 
 	function sendArticle(e: React.FormEvent) {
@@ -131,8 +167,8 @@ export default function ArtistPage() {
 							</div>
 						))}
 					</div>
-					<div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-white/10">
-						<div className="h-full w-[62%] rounded-full bg-gradient-to-r from-[var(--lime)] to-[var(--aqua)]" />
+					<div className="mt-4 h-1 w-full overflow-hidden rounded-[2px] bg-white/10">
+						<div className="h-full w-[62%] rounded-[2px] bg-gradient-to-r from-[var(--lime)] to-[var(--aqua)]" />
 					</div>
 					<div className="mt-2 text-[11px] text-white/35">
 						сейчас в каталоге {tracks.length} треков
@@ -145,6 +181,41 @@ export default function ArtistPage() {
 				id="submit"
 				className="mt-10 grid gap-5 lg:grid-cols-[1.1fr_0.9fr]"
 			>
+				{!canSubmit ? (
+					<div className="card border-[var(--lime)]/40 p-5 md:p-7" id="auth-gate">
+						<div className="mono text-[10px] uppercase tracking-[0.18em] text-[var(--lime)]">
+							требуется роль · артист
+						</div>
+						<h2 className="mt-3 text-2xl font-bold tracking-[-0.03em] md:text-3xl">
+							{loading
+								? "Проверяем сессию…"
+								: user?.role === "listener"
+									? "Вы вошли как слушатель"
+									: "Войдите как артист"}
+						</h2>
+						<p className="mt-3 max-w-lg text-[13px] leading-relaxed text-[var(--muted)]">
+							{user?.role === "listener"
+								? "Роль «Слушатель» слушает эфир, ставит лайки и собирает избранное. Чтобы отправлять треки, войдите под аккаунтом артиста или зарегистрируйте его."
+								: "Отправка треков в ротацию доступна только авторизованному артисту. Слушатели и гости не могут создавать заявки."}
+						</p>
+						<div className="mt-6 flex flex-wrap gap-2">
+							<Link
+								href={`/login?next=${encodeURIComponent("/artist#submit")}`}
+								className="btn btn-lime h-11"
+							>
+								Войти как артист <ArrowUpRight size={14} />
+							</Link>
+							<Link href="/login?mode=register" className="btn btn-ghost h-11">
+								Регистрация артиста
+							</Link>
+							{user && (
+								<Link href="/account" className="btn btn-ghost h-11">
+									Личный кабинет
+								</Link>
+							)}
+						</div>
+					</div>
+				) : (
 				<form onSubmit={submit} className="card p-5 md:p-7">
 					<div className="flex items-center justify-between gap-3">
 						<h2 className="text-[22px] font-semibold tracking-[-0.03em]">
@@ -229,7 +300,7 @@ export default function ArtistPage() {
 						</div>
 					</div>
 
-					<label className="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl border border-white/10 bg-black/25 p-4 text-[12px] leading-relaxed text-[var(--muted)]">
+					<label className="mt-5 flex cursor-pointer items-start gap-3 rounded-[2px] border border-white/10 bg-black/25 p-4 text-[12px] leading-relaxed text-[var(--muted)]">
 						<input
 							type="checkbox"
 							checked={offer}
@@ -258,7 +329,7 @@ export default function ArtistPage() {
 					{message && (
 						<div
 							role="status"
-							className={`mt-4 rounded-2xl border px-4 py-3 text-[13px] ${
+							className={`mt-4 rounded-[2px] border px-4 py-3 text-[13px] ${
 								message.ok
 									? "border-[var(--lime)]/30 bg-[var(--lime)]/[0.06] text-[#dcffa1]"
 									: "border-[var(--coral)]/35 bg-[var(--coral)]/[0.07] text-[#ffc4ad]"
@@ -267,15 +338,17 @@ export default function ArtistPage() {
 							{message.text}
 							{message.ok && (
 								<Link
-									href="/admin"
+									href={user?.role === "admin" ? "/admin" : "/account"}
 									className="ml-2 inline-flex items-center gap-1 underline underline-offset-2"
 								>
-									Открыть пульт <ArrowUpRight size={12} />
+									{user?.role === "admin" ? "Открыть пульт" : "Мои заявки"}
+									<ArrowUpRight size={12} />
 								</Link>
 							)}
 						</div>
 					)}
 				</form>
+				)}
 
 				<div className="space-y-5">
 					<div className="card p-5 md:p-6">
@@ -298,7 +371,7 @@ export default function ArtistPage() {
 										<Artwork
 											track={t}
 											detailed={false}
-											className="h-11 w-11 shrink-0 rounded-xl"
+											className="h-11 w-11 shrink-0 rounded-[2px]"
 										/>
 										<div className="min-w-0 flex-1">
 											<div className="truncate text-[14px] font-medium">
@@ -327,10 +400,11 @@ export default function ArtistPage() {
 						)}
 						{mine.length > 0 && (
 							<Link
-								href="/admin"
+								href={user?.role === "admin" ? "/admin" : "/account"}
 								className="mt-4 inline-flex items-center gap-1.5 text-[12px] text-[var(--lime)] underline underline-offset-4"
 							>
-								Модерировать в пульте <ArrowUpRight size={13} />
+								{user?.role === "admin" ? "Модерировать в пульте" : "Статусы в личном кабинете"}{" "}
+								<ArrowUpRight size={13} />
 							</Link>
 						)}
 					</div>
@@ -387,14 +461,14 @@ export default function ArtistPage() {
 						{ANALYSIS.map((m) => (
 							<div
 								key={m.label}
-								className="rounded-2xl border border-white/[0.07] bg-black/20 p-4"
+								className="rounded-[2px] border border-white/[0.07] bg-black/20 p-4"
 							>
 								<div className="flex items-center justify-between">
 									<span className="mono text-[10px] uppercase tracking-[0.16em] text-white/40">
 										{m.label}
 									</span>
 									<span
-										className={`h-1.5 w-1.5 rounded-full ${m.ok ? "bg-[var(--lime)]" : "bg-[var(--coral)]"}`}
+										className={`h-1.5 w-1.5 rounded-[2px] ${m.ok ? "bg-[var(--lime)]" : "bg-[var(--coral)]"}`}
 									/>
 								</div>
 								<div className="mt-2 text-[22px] font-semibold tracking-[-0.03em]">
@@ -405,9 +479,9 @@ export default function ArtistPage() {
 								>
 									{m.note}
 								</div>
-								<div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-white/10">
+								<div className="mt-3 h-1 w-full overflow-hidden rounded-[2px] bg-white/10">
 									<div
-										className={`h-full rounded-full ${m.ok ? "bg-[var(--lime)]" : "bg-[var(--coral)]"}`}
+										className={`h-full rounded-[2px] ${m.ok ? "bg-[var(--lime)]" : "bg-[var(--coral)]"}`}
 										style={{ width: `${m.pct}%` }}
 									/>
 								</div>
@@ -467,6 +541,19 @@ export default function ArtistPage() {
 							</span>
 						</div>
 					</div>
+					{!canSubmit ? (
+						<div className="border border-white/10 bg-black/20 p-5">
+							<p className="text-[13px] leading-relaxed text-[var(--muted)]">
+								Предложить статью может только авторизованный артист.
+							</p>
+							<Link
+								href={`/login?next=${encodeURIComponent("/artist#article")}`}
+								className="btn btn-lime mt-4 h-10"
+							>
+								Войти как артист <ArrowUpRight size={14} />
+							</Link>
+						</div>
+					) : (
 					<form onSubmit={sendArticle} className="space-y-3">
 						<div>
 							<label htmlFor="article-title" className="field-label">
@@ -511,6 +598,7 @@ export default function ArtistPage() {
 							)}
 						</div>
 					</form>
+					)}
 				</div>
 			</section>
 		</div>

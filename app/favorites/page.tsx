@@ -68,7 +68,7 @@ export default function FavoritesPage() {
 
 			{saved.length === 0 ? (
 				<div className="card mt-8 flex flex-col items-center justify-center px-6 py-16 text-center">
-					<div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] text-[var(--lime)]">
+					<div className="flex h-16 w-16 items-center justify-center rounded-[2px] border border-white/10 bg-white/[0.03] text-[var(--lime)]">
 						<BookmarkIcon size={24} />
 					</div>
 					<h2 className="mt-5 text-[20px] font-semibold">Пока пусто</h2>
@@ -104,9 +104,9 @@ export default function FavoritesPage() {
 									<Artwork
 										track={t}
 										detailed={false}
-										className="h-14 w-14 rounded-2xl"
+										className="h-14 w-14 rounded-[2px]"
 									/>
-									<span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-black/35 text-white opacity-0 transition hover:opacity-100">
+									<span className="absolute inset-0 flex items-center justify-center rounded-[2px] bg-black/35 text-white opacity-0 transition hover:opacity-100">
 										{isCurrent && playing ? (
 											<PauseIcon size={14} />
 										) : (

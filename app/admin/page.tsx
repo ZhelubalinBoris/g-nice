@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useGNice } from "@/lib/store";
+import { ROLE_LABEL, type PublicUser, type TrackSubmission } from "@/lib/auth/types";
 import { AD_REQUESTS, SCHEDULE } from "@/lib/demo-data";
 import { chartScore } from "@/lib/domain.mjs";
 import { formatDuration, formatTime } from "@/lib/format";
@@ -33,6 +35,23 @@ export default function AdminPage() {
 		playing,
 		playTrack,
 	} = useGNice();
+	const [users, setUsers] = useState<PublicUser[]>([]);
+	const [serverTracks, setServerTracks] = useState<TrackSubmission[]>([]);
+
+	useEffect(() => {
+		fetch("/api/admin/users", { cache: "no-store" })
+			.then((res) => (res.ok ? res.json() : null))
+			.then((data) => {
+				if (data?.users) setUsers(data.users);
+			})
+			.catch(() => undefined);
+		fetch("/api/tracks", { cache: "no-store" })
+			.then((res) => (res.ok ? res.json() : null))
+			.then((data) => {
+				if (data?.submissions) setServerTracks(data.submissions);
+			})
+			.catch(() => undefined);
+	}, []);
 
 	const review = tracks.filter((t) => t.status === "review");
 	const probation = tracks.filter((t) => t.status === "probation");
@@ -67,12 +86,13 @@ export default function AdminPage() {
 						Пульт эфира
 					</h1>
 					<p className="mt-3 max-w-xl text-[14px] leading-relaxed text-[var(--muted)]">
-						Модерация заявок, управление статусами и сетка вещания. В прототипе
-						решения применяются сразу и сохраняются в этом браузере.
+						Модерация заявок, управление статусами и сетка вещания. Доступ есть
+						только у роли «Админ». Аккаунты и заявки артистов хранятся на
+						сервере; статусы каталога ниже — демо-слой прототипа.
 					</p>
 				</div>
 				<div className="flex flex-wrap items-center gap-2">
-					<span className="chip chip-lime">прототип · local</span>
+					<span className="chip chip-lime">RBAC · админ</span>
 					<button
 						type="button"
 						onClick={() => {
@@ -154,7 +174,7 @@ export default function AdminPage() {
 						<Artwork
 							track={t}
 							detailed={false}
-							className="h-12 w-12 shrink-0 rounded-xl"
+							className="h-12 w-12 shrink-0 rounded-[2px]"
 						/>
 						<div className="min-w-0 flex-1">
 							<div className="flex flex-wrap items-center gap-2">
@@ -258,7 +278,7 @@ export default function AdminPage() {
 											<button
 												type="button"
 												onClick={() => toggleLike(t.id)}
-												className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] transition ${
+												className={`inline-flex items-center gap-1.5 rounded-[2px] border px-2.5 py-1 text-[12px] transition ${
 													isLiked
 														? "border-[var(--lime)]/50 text-[var(--lime)]"
 														: "border-white/10 text-white/75 hover:border-white/25"
@@ -285,7 +305,7 @@ export default function AdminPage() {
 													<button
 														type="button"
 														onClick={() => setTrackStatus(t.id, "rotation")}
-														className="rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-white/70 transition hover:border-[var(--lime)]/40 hover:text-[var(--lime)]"
+														className="rounded-[2px] border border-white/10 px-2.5 py-1 text-[11px] text-white/70 transition hover:border-[var(--lime)]/40 hover:text-[var(--lime)]"
 													>
 														ротация
 													</button>
@@ -294,7 +314,7 @@ export default function AdminPage() {
 													<button
 														type="button"
 														onClick={() => setTrackStatus(t.id, "probation")}
-														className="rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-white/70 transition hover:border-[var(--aqua)]/40 hover:text-[var(--aqua)]"
+														className="rounded-[2px] border border-white/10 px-2.5 py-1 text-[11px] text-white/70 transition hover:border-[var(--aqua)]/40 hover:text-[var(--aqua)]"
 													>
 														проба
 													</button>
@@ -303,7 +323,7 @@ export default function AdminPage() {
 													<button
 														type="button"
 														onClick={() => setTrackStatus(t.id, "archive")}
-														className="rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-white/70 transition hover:border-white/30 hover:text-white"
+														className="rounded-[2px] border border-white/10 px-2.5 py-1 text-[11px] text-white/70 transition hover:border-white/30 hover:text-white"
 													>
 														архив
 													</button>
@@ -311,7 +331,7 @@ export default function AdminPage() {
 												<button
 													type="button"
 													onClick={() => playTrack(t.id)}
-													className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--lime)] text-[var(--lime-ink)]"
+													className="flex h-7 w-7 items-center justify-center rounded-[2px] bg-[var(--lime)] text-[var(--lime-ink)]"
 													aria-label={`Слушать ${t.title}`}
 												>
 													{current.id === t.id && playing ? (
@@ -329,6 +349,94 @@ export default function AdminPage() {
 					</table>
 				</div>
 			</section>
+
+			<div className="mt-5 grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
+				<section className="card overflow-hidden">
+					<div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+						<div>
+							<div className="mono text-[10px] uppercase tracking-[0.16em] text-white/35">
+								сервер · auth_users
+							</div>
+							<h2 className="mt-1 text-[18px] font-semibold">Пользователи и роли</h2>
+						</div>
+						<span className="chip chip-lime">{users.length}</span>
+					</div>
+					{users.length === 0 ? (
+						<div className="px-5 py-6 text-[13px] text-[var(--muted)]">
+							Загружаем аккаунты…
+						</div>
+					) : (
+						<div className="overflow-x-auto">
+							<table className="table-grid w-full">
+								<thead>
+									<tr>
+										<th>Пользователь</th>
+										<th>Роль</th>
+										<th>Создан</th>
+									</tr>
+								</thead>
+								<tbody>
+									{users.map((u) => (
+										<tr key={u.id}>
+											<td>
+												<div className="font-semibold text-white">{u.displayName}</div>
+												<div className="mt-0.5 text-[11px] text-[var(--muted)]">{u.email}</div>
+											</td>
+											<td>
+												<span
+													className={`status-pill ${
+														u.role === "admin"
+															? "status-rotation"
+															: u.role === "artist"
+																? "status-probation"
+																: "status-archive"
+													}`}
+												>
+													{ROLE_LABEL[u.role]}
+												</span>
+											</td>
+											<td className="mono text-[11px] text-[var(--muted)]">
+												{new Date(u.createdAt).toLocaleDateString("ru-RU")}
+											</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+					)}
+				</section>
+
+				<section className="card overflow-hidden">
+					<div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+						<div>
+							<div className="mono text-[10px] uppercase tracking-[0.16em] text-white/35">
+								сервер · заявки артистов
+							</div>
+							<h2 className="mt-1 text-[18px] font-semibold">Очередь модерации</h2>
+						</div>
+						<span className="chip chip-violet">{serverTracks.length}</span>
+					</div>
+					{serverTracks.length === 0 ? (
+						<div className="px-5 py-6 text-[13px] text-[var(--muted)]">
+							Серверных заявок пока нет. Отправьте трек из кабинета артиста.
+						</div>
+					) : (
+						<div className="max-h-[330px] divide-y divide-white/10 overflow-y-auto">
+							{serverTracks.map((t) => (
+								<div key={t.id} className="flex items-center justify-between gap-3 px-5 py-3.5">
+									<div className="min-w-0">
+										<div className="truncate text-[14px] font-semibold">{t.title}</div>
+										<div className="mt-0.5 truncate text-[11px] text-[var(--muted)]">
+											{t.artist} · {t.genre} · {t.email}
+										</div>
+									</div>
+									<span className="status-pill status-review shrink-0">review</span>
+								</div>
+							))}
+						</div>
+					)}
+				</section>
+			</div>
 
 			<div className="mt-5 grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
 				{/* SCHEDULE */}
@@ -374,7 +482,7 @@ export default function AdminPage() {
 							{AD_REQUESTS.map((a) => (
 								<div
 									key={a.id}
-									className="flex items-center justify-between rounded-2xl border border-white/[0.07] bg-black/20 px-4 py-3"
+									className="flex items-center justify-between rounded-[2px] border border-white/[0.07] bg-black/20 px-4 py-3"
 								>
 									<div>
 										<div className="text-[13px] font-medium">{a.brand}</div>

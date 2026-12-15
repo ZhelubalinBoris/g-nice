@@ -142,3 +142,14 @@ POST /api/leads              — заявка на услугу (Ф2)
 | Права на музыку | оферта + акцепт + takedown + гарантии артиста |
 | Модерация не успевает | очередь, SLA, автоскрытие по жалобам |
 | Распыление на 4 продукта | фазы Ф1–Ф3, не тащить Ф2 в MVP |
+
+## Реализованная авторизация MVP (15.12.2026)
+
+- `auth_users`, `auth_submissions` (см. `db/auth.sql`) — PostgreSQL в production,
+  файловый `.data/auth.json` только в dev при отсутствии `DATABASE_URL`.
+- API: `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`,
+  `/api/tracks` (GET/POST, только artist/admin), `/api/admin/users` (только admin).
+- Пароли: Node `scrypt` + случайная соль. Сессия: HMAC-SHA256-токен в HttpOnly cookie
+  `gnice_session` (SameSite=Lax, Secure в production), срок 7 дней.
+- Проверка ролей выполняется на сервере (route handlers и `app/admin/layout.tsx`);
+  клиентские guard'ы вторичны.

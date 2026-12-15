@@ -72,7 +72,7 @@ export default function ServicesPage() {
 						<p className="mt-3 flex-1 text-[13px] leading-relaxed text-[var(--muted)]">
 							{s.desc}
 						</p>
-						<div className="mt-5 rounded-2xl border border-white/[0.07] bg-black/25 px-4 py-3 text-[11px] leading-snug text-white/55">
+						<div className="mt-5 rounded-[2px] border border-white/[0.07] bg-black/25 px-4 py-3 text-[11px] leading-snug text-white/55">
 							{s.note}
 						</div>
 						<Link
@@ -111,7 +111,7 @@ export default function ServicesPage() {
 				</div>
 			</section>
 
-			<section className="relative mt-10 overflow-hidden rounded-[28px] bg-[var(--lime)] px-6 py-8 text-[var(--lime-ink)] md:px-10">
+			<section className="relative mt-10 overflow-hidden rounded-[2px] bg-[var(--lime)] px-6 py-8 text-[var(--lime-ink)] md:px-10">
 				<div className="relative z-10 flex flex-wrap items-end justify-between gap-6">
 					<div>
 						<span className="mono text-[11px] font-semibold uppercase tracking-[0.18em] text-black/55">

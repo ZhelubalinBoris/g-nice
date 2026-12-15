@@ -36,8 +36,8 @@ export function PlayerBar() {
 	);
 
 	return (
-		<div className="fixed inset-x-0 bottom-0 z-50 px-3 pb-3 md:px-6 md:pb-5">
-			<div className="glass lime-glow mx-auto max-w-6xl overflow-hidden rounded-[22px] shadow-[0_20px_60px_rgba(0,0,0,0.55)]">
+		<div className="fixed inset-x-0 bottom-0 z-50 border-t border-white/15 bg-[#0b0b0a]">
+			<div className="mx-auto max-w-7xl overflow-hidden">
 				<div className="h-[3px] w-full bg-white/[0.07]">
 					<div
 						className="h-full rounded-r-full bg-[var(--lime)] transition-[width] duration-1000 ease-linear"
@@ -48,7 +48,7 @@ export function PlayerBar() {
 					<Artwork
 						track={current}
 						detailed={false}
-						className="h-11 w-11 shrink-0 rounded-xl md:h-12 md:w-12"
+						className="h-11 w-11 shrink-0 md:h-12 md:w-12"
 					/>
 
 					<div className="min-w-0 flex-1 md:w-56 md:flex-none">
@@ -87,7 +87,7 @@ export function PlayerBar() {
 						<button
 							type="button"
 							onClick={togglePlay}
-							className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--lime)] text-[var(--lime-ink)] transition hover:scale-105 hover:bg-[#d6ff74]"
+							className="flex h-11 w-11 items-center justify-center bg-[var(--lime)] text-[var(--lime-ink)] transition hover:bg-[#ff7a45]"
 							aria-label={playing ? "Пауза" : "Слушать"}
 						>
 							{playing ? (

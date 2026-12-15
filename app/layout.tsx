@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { GNiceProvider } from "@/lib/store";
+import { AuthProvider } from "@/lib/auth-client";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { PlayerBar } from "@/components/PlayerBar";
@@ -20,14 +21,16 @@ export default function RootLayout({
 		<html lang="ru">
 			<body>
 				<GNiceProvider>
-					<div
-						className="pointer-events-none fixed inset-0 z-0 grain opacity-60"
-						aria-hidden="true"
-					/>
-					<SiteHeader />
-					<main className="relative z-10">{children}</main>
-					<SiteFooter />
-					<PlayerBar />
+					<AuthProvider>
+						<div
+							className="pointer-events-none fixed inset-0 z-0 grain opacity-60"
+							aria-hidden="true"
+						/>
+						<SiteHeader />
+						<main className="relative z-10">{children}</main>
+						<SiteFooter />
+						<PlayerBar />
+					</AuthProvider>
 				</GNiceProvider>
 			</body>
 		</html>

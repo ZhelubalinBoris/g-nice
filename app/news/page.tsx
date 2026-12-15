@@ -53,7 +53,7 @@ export default function NewsPage() {
 						key={t}
 						type="button"
 						onClick={() => setTag(t)}
-						className={`rounded-full border px-3.5 py-1.5 text-[12px] transition ${
+						className={`rounded-[2px] border px-3.5 py-1.5 text-[12px] transition ${
 							tag === t
 								? "border-[var(--lime)] bg-[var(--lime)] font-semibold text-[var(--lime-ink)]"
 								: "border-white/10 text-[var(--muted)] hover:border-white/25 hover:text-white"
@@ -65,7 +65,7 @@ export default function NewsPage() {
 			</div>
 
 			{lead && (
-				<article className="relative mt-6 overflow-hidden rounded-[30px] border border-white/10">
+				<article className="relative mt-6 overflow-hidden rounded-[2px] border border-white/10">
 					<div
 						className="absolute inset-0"
 						style={{
@@ -106,7 +106,7 @@ export default function NewsPage() {
 						className="card card-hover group relative overflow-hidden p-6 text-left"
 					>
 						<div
-							className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full opacity-25 blur-2xl transition group-hover:opacity-40"
+							className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-[2px] opacity-25 blur-2xl transition group-hover:opacity-40"
 							style={{ background: `hsl(${a.hue} 80% 55%)` }}
 							aria-hidden="true"
 						/>
@@ -154,7 +154,7 @@ export default function NewsPage() {
 					onClick={() => setOpenSlug(null)}
 				>
 					<article
-						className="glass max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-t-[28px] p-6 shadow-2xl sm:rounded-[28px] md:p-9"
+						className="glass max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-t-[28px] p-6 shadow-2xl sm:rounded-[2px] md:p-9"
 						onClick={(e) => e.stopPropagation()}
 					>
 						<div className="flex items-start justify-between gap-4">

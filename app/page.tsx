@@ -88,13 +88,12 @@ export default function HomePage() {
 	return (
 		<div>
 			{/* HERO */}
-			<section className="relative overflow-hidden border-b border-white/[0.06]">
-				<div
-					className="pointer-events-none absolute -top-40 right-[-10%] h-[620px] w-[620px] rounded-full opacity-40 blur-[120px]"
-					style={{ background: `hsl(${current.hue} 80% 45% / 0.5)` }}
-					aria-hidden="true"
-				/>
-				<div className="mx-auto max-w-7xl px-5 pb-14 pt-10 md:px-8 md:pb-20 md:pt-14">
+			<section className="hero-stage relative overflow-hidden border-b border-white/10">
+				<div className="mx-auto max-w-7xl px-5 pb-14 pt-8 md:px-8 md:pb-20 md:pt-10">
+					<div className="mono mb-8 flex flex-wrap items-center justify-between gap-2 border-y border-white/15 py-2.5 text-[10px] uppercase tracking-[0.18em] text-white/45">
+						<span>G-NICE / 98.4 FM / ЭФИР 24-7</span>
+						<span className="text-[var(--lime)]">УЛИЧНАЯ ЧАСТОТА · ISSUE 01</span>
+					</div>
 					<div className="grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr]">
 						<div>
 							<div className="flex flex-wrap items-center gap-2.5">
@@ -107,14 +106,14 @@ export default function HomePage() {
 								</span>
 							</div>
 
-							<h1 className="text-balance mt-6 text-[clamp(3.2rem,8.4vw,6.8rem)] leading-[0.88] font-bold tracking-[-0.06em]">
+							<h1 className="text-balance mt-6 max-w-[12ch] text-[clamp(2.7rem,6.4vw,5.2rem)] leading-[0.9] font-black tracking-[-0.05em]">
 								{current.title}
 							</h1>
 							<div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
 								<span className="text-xl text-white/70 md:text-2xl">
 									{current.artist}
 								</span>
-								<span className="hidden h-1 w-1 rounded-full bg-white/25 sm:block" />
+								<span className="hidden h-1 w-1 rounded-[2px] bg-white/25 sm:block" />
 								<span className="mono text-[12px] uppercase tracking-[0.16em] text-[var(--muted)]">
 									{current.genre}
 								</span>
@@ -169,19 +168,16 @@ export default function HomePage() {
 							</div>
 						</div>
 
-						<div className="relative mx-auto w-full max-w-[480px]">
+						<div className="poster-frame relative mx-auto w-full max-w-[480px]">
 							<div className="relative aspect-square">
-								<Artwork
-									track={current}
-									className={`h-full w-full rounded-[36px] ${playing ? "shadow-[0_0_90px_hsl(var(--hue)_80%_45%/0.3)]" : ""}`}
-								/>
-								<div className="glass absolute left-4 top-4 flex items-center gap-2 rounded-full px-3 py-1.5 shadow-lg">
+								<Artwork track={current} className="h-full w-full" />
+								<div className="glass absolute left-4 top-4 flex items-center gap-2 border border-white/20 px-3 py-1.5">
 									<span className={`live-dot ${playing ? "" : "opacity-50"}`} />
 									<span className="mono text-[10px] uppercase tracking-[0.18em]">
 										{playing ? "on air" : "готов к эфиру"}
 									</span>
 								</div>
-								<div className="glass absolute right-4 top-4 rounded-2xl px-3.5 py-2.5 shadow-lg">
+								<div className="glass absolute right-4 top-4 rounded-[2px] px-3.5 py-2.5 shadow-lg">
 									<div className="mono text-[9px] uppercase tracking-[0.16em] text-[var(--muted)]">
 										сейчас
 									</div>
@@ -195,12 +191,12 @@ export default function HomePage() {
 									<button
 										type="button"
 										onClick={() => playTrack(next.id)}
-										className="glass absolute bottom-4 left-4 right-4 flex items-center gap-3 rounded-2xl p-2.5 text-left shadow-xl transition hover:border-white/25"
+										className="glass absolute bottom-4 left-4 right-4 flex items-center gap-3 rounded-[2px] p-2.5 text-left shadow-xl transition hover:border-white/25"
 									>
 										<Artwork
 											track={next}
 											detailed={false}
-											className="h-11 w-11 shrink-0 rounded-xl"
+											className="h-11 w-11 shrink-0 rounded-[2px]"
 										/>
 										<span className="min-w-0 flex-1">
 											<span className="mono block text-[9px] uppercase tracking-[0.16em] text-[var(--muted)]">
@@ -210,7 +206,7 @@ export default function HomePage() {
 												{next.title} — {next.artist}
 											</span>
 										</span>
-										<span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10">
+										<span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[2px] bg-white/10">
 											<PlayIcon size={11} />
 										</span>
 									</button>
@@ -336,9 +332,9 @@ export default function HomePage() {
 								<div className="relative shrink-0">
 									<Artwork
 										track={top[0]}
-										className="h-40 w-40 rounded-[26px] md:h-48 md:w-48"
+										className="h-40 w-40 rounded-[2px] md:h-48 md:w-48"
 									/>
-									<span className="mono absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--lime)] text-[13px] font-bold text-[var(--lime-ink)] shadow-lg">
+									<span className="mono absolute -right-2 -top-2 flex h-9 w-9 items-center justify-center rounded-[2px] bg-[var(--lime)] text-[13px] font-bold text-[var(--lime-ink)] shadow-lg">
 										1
 									</span>
 								</div>
@@ -400,7 +396,7 @@ export default function HomePage() {
 								<Artwork
 									track={t}
 									detailed={false}
-									className="h-11 w-11 shrink-0 rounded-xl"
+									className="h-11 w-11 shrink-0 rounded-[2px]"
 								/>
 								<div className="min-w-0 flex-1">
 									<div className="truncate text-[14px] font-medium">
@@ -441,7 +437,7 @@ export default function HomePage() {
 
 			{/* ARTIST CTA */}
 			<section className="mx-auto max-w-7xl px-5 pb-14 md:px-8 md:pb-20">
-				<div className="relative overflow-hidden rounded-[32px] bg-[var(--lime)] px-6 py-10 text-[var(--lime-ink)] md:px-12 md:py-14">
+				<div className="relative overflow-hidden rounded-none border-y-4 border-black bg-[var(--lime)] px-6 py-10 text-[var(--lime-ink)] md:px-12 md:py-14">
 					<div
 						className="pointer-events-none absolute -right-10 -top-16 select-none text-[240px] leading-none font-black tracking-[-0.08em] text-black/[0.06] md:text-[340px]"
 						aria-hidden="true"

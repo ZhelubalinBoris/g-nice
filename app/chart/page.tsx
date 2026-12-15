@@ -87,7 +87,7 @@ export default function ChartPage() {
 							key={g}
 							type="button"
 							onClick={() => setGenre(g)}
-							className={`rounded-full border px-3.5 py-1.5 text-[12px] transition ${
+							className={`rounded-[2px] border px-3.5 py-1.5 text-[12px] transition ${
 								genre === g
 									? "border-[var(--lime)] bg-[var(--lime)] font-semibold text-[var(--lime-ink)]"
 									: "border-white/10 text-[var(--muted)] hover:border-white/25 hover:text-white"
@@ -97,13 +97,13 @@ export default function ChartPage() {
 						</button>
 					))}
 				</div>
-				<div className="flex rounded-full border border-white/10 bg-white/[0.03] p-1">
+				<div className="flex rounded-[2px] border border-white/10 bg-white/[0.03] p-1">
 					{(["week", "month"] as const).map((p) => (
 						<button
 							key={p}
 							type="button"
 							onClick={() => setPeriod(p)}
-							className={`rounded-full px-4 py-1.5 text-[12px] transition ${
+							className={`rounded-[2px] px-4 py-1.5 text-[12px] transition ${
 								period === p
 									? "bg-white/10 font-semibold text-white"
 									: "text-[var(--muted)] hover:text-white"
@@ -153,7 +153,7 @@ export default function ChartPage() {
 								<Artwork
 									track={t}
 									detailed={false}
-									className="h-12 w-12 shrink-0 rounded-xl"
+									className="h-12 w-12 shrink-0 rounded-[2px]"
 								/>
 								<div className="min-w-0">
 									<div className="flex flex-wrap items-center gap-2">
@@ -169,9 +169,9 @@ export default function ChartPage() {
 										{t.genre}
 									</div>
 									<div className="mt-2 flex items-center gap-2 md:hidden">
-										<div className="h-1 w-24 overflow-hidden rounded-full bg-white/10">
+										<div className="h-1 w-24 overflow-hidden rounded-[2px] bg-white/10">
 											<div
-												className="h-full rounded-full bg-[var(--lime)]"
+												className="h-full rounded-[2px] bg-[var(--lime)]"
 												style={{ width: `${(t.score / maxScore) * 100}%` }}
 											/>
 										</div>
@@ -201,9 +201,9 @@ export default function ChartPage() {
 
 							<div className="hidden md:block">
 								<div className="flex items-center justify-end gap-2">
-									<div className="h-1 w-10 overflow-hidden rounded-full bg-white/10">
+									<div className="h-1 w-10 overflow-hidden rounded-[2px] bg-white/10">
 										<div
-											className="h-full rounded-full bg-[var(--lime)]"
+											className="h-full rounded-[2px] bg-[var(--lime)]"
 											style={{ width: `${(t.score / maxScore) * 100}%` }}
 										/>
 									</div>
@@ -238,7 +238,7 @@ export default function ChartPage() {
 								<button
 									type="button"
 									onClick={() => playTrack(t.id)}
-									className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--lime)] text-[var(--lime-ink)] transition hover:bg-[#d6ff74]"
+									className="flex h-9 w-9 items-center justify-center rounded-[2px] bg-[var(--lime)] text-[var(--lime-ink)] transition hover:bg-[#d6ff74]"
 									aria-label={`Слушать ${t.title}`}
 								>
 									{isCurrent && playing ? (

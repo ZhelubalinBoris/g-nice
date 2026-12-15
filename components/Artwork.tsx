@@ -14,7 +14,7 @@ export function Artwork({
 }: ArtworkProps) {
 	return (
 		<div
-			className={`artwork rounded-3xl ${className}`}
+			className={`artwork rounded-[2px] ${className}`}
 			style={{ "--hue": track.hue } as React.CSSProperties}
 			aria-hidden="true"
 		>

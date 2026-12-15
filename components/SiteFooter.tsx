@@ -14,8 +14,8 @@ export function SiteFooter() {
 							платных мест в плейлисте.
 						</p>
 						<div className="mt-5 flex flex-wrap gap-2">
-							<span className="chip chip-lime">прототип · демо-данные</span>
-							<span className="chip">local-first</span>
+							<span className="chip chip-lime">urban edition</span>
+							<span className="chip">аккаунты · роли</span>
 						</div>
 					</div>
 					<div className="grid grid-cols-2 gap-8 text-[13px] text-[var(--muted)] sm:grid-cols-3">
