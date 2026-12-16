@@ -8,6 +8,7 @@ import { canSubmitTrack } from "@/lib/domain.mjs";
 import { formatDuration } from "@/lib/format";
 import { Artwork } from "@/components/Artwork";
 import { ArrowUpRight, SparkIcon } from "@/components/icons";
+import { asset } from "@/lib/asset";
 
 const STEPS = [
 	["01", "Заявка", "трек, ссылка на файл и акцепт оферты"],
@@ -80,7 +81,7 @@ export default function ArtistPage() {
 			return;
 		}
 		try {
-			const res = await fetch("/api/tracks", {
+			const res = await fetch(asset("/api/tracks"), {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({

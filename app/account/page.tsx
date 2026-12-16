@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-client";
 import { ROLE_LABEL, ROLE_RIGHTS, type TrackSubmission } from "@/lib/auth/types";
 import { ArrowUpRight } from "@/components/icons";
+import { asset } from "@/lib/asset";
 
 export default function AccountPage() {
 	const router = useRouter();
@@ -18,7 +19,7 @@ export default function AccountPage() {
 
 	useEffect(() => {
 		if (!user || (user.role !== "artist" && user.role !== "admin")) return;
-		fetch("/api/tracks", { cache: "no-store" })
+		fetch(asset("/api/tracks"), { cache: "no-store" })
 			.then((res) => (res.ok ? res.json() : null))
 			.then((data) => {
 				if (data?.submissions) setSubmissions(data.submissions);

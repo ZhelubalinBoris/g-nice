@@ -9,6 +9,7 @@ import {
 	useState,
 } from "react";
 import type { PublicUser } from "@/lib/auth/types";
+import { asset } from "@/lib/asset";
 
 type AuthResult =
 	| { ok: true; user: PublicUser }
@@ -47,7 +48,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
 	const refresh = useCallback(async () => {
 		try {
-			const res = await fetch("/api/auth/me", { cache: "no-store" });
+			const res = await fetch(asset("/api/auth/me"), { cache: "no-store" });
 			const data = (await res.json().catch(() => null)) as {
 				user?: PublicUser | null;
 			} | null;
@@ -64,7 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 	}, [refresh]);
 
 	const login = useCallback(async (email: string, password: string) => {
-		const res = await fetch("/api/auth/login", {
+		const res = await fetch(asset("/api/auth/login"), {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({ email, password }),
@@ -75,7 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 	}, []);
 
 	const register = useCallback(async (input: RegisterInput) => {
-		const res = await fetch("/api/auth/register", {
+		const res = await fetch(asset("/api/auth/register"), {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(input),
@@ -86,7 +87,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 	}, []);
 
 	const logout = useCallback(async () => {
-		await fetch("/api/auth/logout", { method: "POST" }).catch(() => undefined);
+		await fetch(asset("/api/auth/logout"), { method: "POST" }).catch(() => undefined);
 		setUser(null);
 	}, []);
 

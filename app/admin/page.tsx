@@ -14,6 +14,7 @@ import {
 	PauseIcon,
 	PlayIcon,
 } from "@/components/icons";
+import { asset } from "@/lib/asset";
 
 const STATUS_LABEL: Record<string, string> = {
 	rotation: "в ротации",
@@ -39,13 +40,13 @@ export default function AdminPage() {
 	const [serverTracks, setServerTracks] = useState<TrackSubmission[]>([]);
 
 	useEffect(() => {
-		fetch("/api/admin/users", { cache: "no-store" })
+		fetch(asset("/api/admin/users"), { cache: "no-store" })
 			.then((res) => (res.ok ? res.json() : null))
 			.then((data) => {
 				if (data?.users) setUsers(data.users);
 			})
 			.catch(() => undefined);
-		fetch("/api/tracks", { cache: "no-store" })
+		fetch(asset("/api/tracks"), { cache: "no-store" })
 			.then((res) => (res.ok ? res.json() : null))
 			.then((data) => {
 				if (data?.submissions) setServerTracks(data.submissions);

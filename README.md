@@ -56,6 +56,23 @@
 площадке — от 30 000 руб. (всё индивидуально, качество гарантируем), мастеринг — 4 000 руб.,
 предложить статью — 1 000 руб. (время редакции на модерацию включено).
 
+## Деплой в подпуть `/radio` (Docker Compose)
+
+Для размещения рядом с другими сайтами на одном сервере приложение поддерживает
+`NEXT_PUBLIC_BASE_PATH=/radio`: все страницы, ассеты, API-запросы и редиректы получают
+префикс `/radio`. В репозитории есть `Dockerfile` и `docker-compose.yml` (Next.js + PostgreSQL 16).
+
+На сервере:
+
+```bash
+# .env: POSTGRES_PASSWORD, SESSION_SECRET (>=32), COOKIE_SECURE=false до HTTPS,
+# ADMIN_EMAIL, ADMIN_PASSWORD, ADMIN_NAME, SEED_DEMO_USERS=false
+docker compose up -d --build
+```
+
+Контейнер слушает только `127.0.0.1:3000`; nginx проксирует `/radio` на него.
+После подключения домена и HTTPS установите `COOKIE_SECURE=true`.
+
 ## Локальный запуск
 
 ```bash

@@ -67,3 +67,5 @@
 | 15.12.2026 | Urban-редизайн: новая палитра (чёрный асфальт + safety-orange + бумага), шрифты Unbounded/Onest локально, острые формы, исправлен контраст (чёрный текст на оранжевом), плеер-док. | Визуальная проверка desktop/mobile |
 | 15.12.2026 | Серверная авторизация слушатель/артист/админ: `/login`, `/account`, `/admin` guard, API `/api/auth/*`, `/api/tracks`, `/api/admin/users`, PostgreSQL + dev JSON-store. | API-проверки ролей 401/403/201, сборка |
 | 15.12.2026 | Написана инструкция деплоя на голый сервер Ubuntu: `DEPLOY.md`, `deploy/gnice.service`, `deploy/nginx-gnice.conf`, `db/auth.sql`. | — |
+
+| 16.12.2026 | Деплой на Timeweb VM: Docker Compose (Next.js + PostgreSQL 16), nginx-префикс `/radio`, регистрация/вход/админ-пульт, база и сид администратора. | `/radio` 200, вход админа 200, `/radio/admin` 200, API пользователей 200 |
